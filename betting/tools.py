@@ -293,7 +293,7 @@ def pick_game(team: str, day: str | None) -> tuple[pd.Series, str, dict | None, 
 
 
 def game_details(team: str, day: str | None = None) -> dict:
-    """Why the forecast is what it is: strength, form, rest and injuries for both teams."""
+    """Why the forecast is what it is: strength, players, form, rest and injuries."""
     game, _, quote, problem = pick_game(team, day)
     waiting = waiting_for_list(game["game_date"].date()).get(game["game_key"], [])
     out = describe(game, quote, waiting)
@@ -321,6 +321,7 @@ def game_details(team: str, day: str | None = None) -> dict:
         out[side] = {
             "team": game[side],
             "elo": round(float(game[f"{side}_elo"])),
+            "available_players_points_vs_average_team": clean(game[f"{side}_roster_rating"], 1),
             "season_win_pct": clean(game[f"{side}_season_win_pct"], 3),
             "points_better_per_100_possessions_last_10": clean(game[f"{side}_net_rating_10"], 1),
             "points_better_per_100_possessions_last_30": clean(game[f"{side}_net_rating_30"], 1),

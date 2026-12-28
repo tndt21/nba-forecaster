@@ -1,6 +1,6 @@
 [project]
 name = "betting"
-version = "1.0.0"
+version = "2.0.0"
 description = "NBA win-probability forecaster, tested against betting odds"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

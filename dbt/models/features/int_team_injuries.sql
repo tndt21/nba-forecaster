@@ -45,15 +45,27 @@ valued as (
         on f.player_key = l.player_key and f.game_date < l.game_date
     inner join recent as r
         on r.game_key = l.game_key and r.team_key = l.team_key and r.player_key = l.player_key
+),
+
+amounts as (
+    select
+        game_key,
+        team_key,
+        miss_chance * game_score_20 as missing,
+        miss_chance * game_score_20 * share_of_last_10 as newly_missing,
+        miss_chance * minutes_20 * share_of_last_10 as minutes
+    from valued
 )
 
+-- Added smallest first. Otherwise the order changes on every run, which changes the last digits and
+-- with them the trained model's fingerprint.
 select
     c.game_key,
     c.team_key,
     c.last_report_at,
-    coalesce(sum(v.miss_chance * v.game_score_20), 0) as missing_game_score,
-    coalesce(sum(v.miss_chance * v.game_score_20 * v.share_of_last_10), 0) as newly_missing_game_score,
-    coalesce(sum(v.miss_chance * v.minutes_20 * v.share_of_last_10), 0) as newly_missing_minutes
+    coalesce(sum(v.missing order by v.missing), 0) as missing_game_score,
+    coalesce(sum(v.newly_missing order by v.newly_missing), 0) as newly_missing_game_score,
+    coalesce(sum(v.minutes order by v.minutes), 0) as newly_missing_minutes
 from (select distinct game_key, team_key, last_report_at from {{ ref('int_injury_pregame') }}) as c
-left join valued as v using (game_key, team_key)
+left join amounts as v using (game_key, team_key)
 group by all

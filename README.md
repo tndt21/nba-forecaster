@@ -13,21 +13,32 @@ being trained or tuned.
 |---|---:|---:|---:|
 | Always pick home | 55.0% | 0.2476 | 0.6884 |
 | Elo ratings | 67.1% | 0.2091 | 0.6056 |
-| Gradient boosting | 67.9% | 0.2036 | 0.5927 |
-| **Logistic regression (main model)** | **68.3%** | **0.2022** | **0.5886** |
+| Gradient boosting | 68.5% | 0.2026 | 0.5903 |
+| **Logistic regression (main model)** | **68.8%** | **0.2012** | **0.5864** |
 | Opening odds | 67.8% | 0.2034 | 0.5913 |
 | Closing odds | 68.8% | 0.1989 | 0.5806 |
 
 Brier and log loss measure how good the percentages are, not just the picks. Lower is better.
 
-- **It beats Elo.** The log loss gap is 0.017, with a 95% range of 0.011 to 0.023.
+- **It beats Elo.** The log loss gap is 0.019, with a 95% range of 0.012 to 0.026.
 - **It's about level with the opening odds.** The gap is too small to call. The model also uses
   injury news from right before tipoff, which the opening odds didn't have.
-- **It loses to the closing odds.** The gap is 0.008, with a 95% range of 0.002 to 0.014. So these
+- **It loses to the closing odds.** The gap is 0.006, with a 95% range of 0.002 to 0.010. So these
   results are not evidence that betting with this model makes money.
 - **Betting on it would have lost.** See [Would it make money?](#would-it-make-money)
-- **It starts seasons slowly.** On the first 478 games of 2026-27 it's well behind the odds, mostly
-  in October. It can't see summer trades and signings.
+
+**Version 2 rates players, not just teams.** Version 1 judged teams by past games, so it couldn't
+see summer trades and started seasons slowly. Version 2 gives every player a rating that follows them
+from team to team. It was designed on 2018-19 to 2023-24, where it was better in all six seasons.
+
+| Log loss | Version 1 | Version 2 | Closing odds |
+|---|---:|---:|---:|
+| 2024-25 and 2025-26 (2,629 games) | 0.5886 | 0.5864 | 0.5806 |
+| 2026-27 so far (478 games) | 0.6353 | 0.6232 | 0.6077 |
+| October 2026 only (88 games) | 0.6384 | 0.5867 | 0.5647 |
+
+The start of this season improved a lot. The gain over the two test seasons is too small to be sure
+of: 0.002, with a 95% range from 0.007 better to 0.002 worse.
 
 Full tables, including calibration and Kalshi prices, are in [reports/results.md](reports/results.md).
 
@@ -80,12 +91,12 @@ No, so far. This replays each game at the real Kalshi price just before tipoff, 
 
 | | Bets | Expected return | Actual return | 95% range |
 |---|---:|---:|---:|---:|
-| 2025-26, trusting the model fully | 712 | +21.8% | -3.0% | -12.8% to +6.9% |
-| 2026-27 so far, trusting the model fully | 279 | +15.5% | -26.9% | -37.0% to -16.2% |
+| 2025-26, trusting the model fully | 529 | +18.1% | -11.7% | -22.6% to -0.7% |
+| 2026-27 so far, trusting the model fully | 202 | +11.2% | -14.8% | -27.7% to -0.7% |
 | Both seasons, with the trust it has earned | 0 | | | |
 
 When the model disagrees with the market, the market is usually right. On 2024-25 games the best mix
-gave the model about 10% of the say, and at that level no bet cleared the bar in 1,794 games. So "no
+gave the model about 4% of the say, and at that level no bet cleared the bar in 1,794 games. So "no
 bet" is the normal answer for now. If a better model earns more trust, the tools pick that up when
 it's retrained.
 
@@ -111,8 +122,12 @@ counted as missed. **[See the record](https://github.com/tndt21/nba-forecaster/t
 3. **Train.** Settings are chosen on 2018-19 to 2023-24, predicting each season from earlier ones.
    Then the models are scored on the two test seasons, and the betting rules are replayed.
 
-The model looks at Elo ratings, recent form, season record, rest, home advantage and who is
-injured. Injuries helped the most after Elo.
+The model looks at Elo ratings, the players each team should have, recent form, season record, rest,
+home advantage and who is injured. The player ratings matter most.
+
+**Player ratings.** Each rating starts from the player's box scores. Plus-minus then moves it, after
+allowing for how good their teammates and opponents were. A team's rating adds up its available
+players by the minutes they usually play. The code is in [betting/roster.py](betting/roster.py).
 
 **No peeking.** The easiest way to fool yourself here is to let a game's result leak into its own
 inputs. One test changes a game's score and box score, rebuilds everything, and checks that the

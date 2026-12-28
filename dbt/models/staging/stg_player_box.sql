@@ -16,6 +16,8 @@ select
     steals,
     blocks,
     turnovers,
+    -- Missing before 2008-09, and for players who sat.
+    case when coalesce(minutes, 0) > 0 then try_cast(plus_minus as integer) end as plus_minus,
     -- John Hollinger's Game Score: one number for a player's box score.
     points + 0.4 * field_goals_made - 0.7 * field_goals_attempted
         - 0.4 * (free_throws_attempted - free_throws_made)

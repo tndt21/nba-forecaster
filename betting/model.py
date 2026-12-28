@@ -16,6 +16,7 @@ FORM = [
 ]  # fmt: skip
 REST = ["rest_days", "games_last_6_days"]
 INJURIES = ["missing_game_score", "newly_missing_game_score", "newly_missing_minutes"]
+ROSTER = ["roster_rating"]
 SETTING = ["league_home_win_pct", "is_neutral_site", "is_postseason"]
 
 # Added one at a time, to see what each group is worth.
@@ -23,8 +24,11 @@ FEATURE_SETS = {
     "elo": ["elo_logit"],
     "elo_form": ["elo_logit", *SETTING, *FORM],
     "elo_form_rest": ["elo_logit", *SETTING, *FORM, *REST],
-    "all": ["elo_logit", *SETTING, *FORM, *REST, *INJURIES, "has_injury_report"],
-}
+    "elo_form_rest_injuries": [
+        "elo_logit", *SETTING, *FORM, *REST, *INJURIES, "has_injury_report",
+    ],
+    "all": ["elo_logit", *SETTING, *FORM, *REST, *INJURIES, "has_injury_report", *ROSTER],
+}  # fmt: skip
 PRIOR_GAMES = 10
 
 
@@ -41,7 +45,7 @@ def prepare(features: pd.DataFrame) -> pd.DataFrame:
         wins = games * f[f"{side}_season_win_pct"].astype(float).fillna(0)
         out[f"{side}_season_record"] = (wins + PRIOR_GAMES / 2) / (games + PRIOR_GAMES)
     out["season_record"] = out.pop("home_season_record") - out.pop("away_season_record")
-    for name in [*FORM[:-1], *REST, *INJURIES]:
+    for name in [*FORM[:-1], *REST, *INJURIES, *ROSTER]:
         out[name] = f[f"home_{name}"].astype(float) - f[f"away_{name}"].astype(float)
     return out
 
@@ -79,7 +83,7 @@ def reasons(saved: dict, features: pd.DataFrame) -> pd.DataFrame:
     pull = pd.DataFrame(x / scaler.scale_ * fitted.coef_[0], columns=columns)
     base = fitted.intercept_[0] - (scaler.mean_ / scaler.scale_ * fitted.coef_[0]).sum()
     groups = {"strength_and_home_court": ["elo_logit"], "form": FORM, "rest": REST}
-    groups["injuries"] = INJURIES
+    groups |= {"injuries": INJURIES, "available_players": ROSTER}
     out = pd.DataFrame({name: pull[members].sum(axis=1) for name, members in groups.items()})
     total = base + pull.sum(axis=1)
     out["everything_else"] = total - out.sum(axis=1)

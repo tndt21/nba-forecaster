@@ -66,6 +66,8 @@ select
     e.home_elo,
     e.away_elo,
     e.elo_home_win_prob,
+    r.home_roster_rating,
+    r.away_roster_rating,
     l.league_home_win_pct,
     h.form_as_of as home_form_as_of,
     a.form_as_of as away_form_as_of,
@@ -78,6 +80,7 @@ select
     g.home_won
 from {{ ref('fct_game') }} as g
 inner join {{ ref('int_elo') }} as e using (game_key)
+inner join {{ ref('int_roster') }} as r using (game_key)
 inner join sides as h on h.game_key = g.game_key and h.is_home
 inner join sides as a on a.game_key = g.game_key and not a.is_home
 left join league_form as l on l.league = g.league and l.game_date = g.game_date

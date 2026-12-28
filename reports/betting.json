@@ -1,6 +1,6 @@
 {
   "made_on": "2026-12-28",
-  "trust": 0.105,
+  "trust": 0.036,
   "trust_measured_on": "1314 games in 2024-25",
   "min_edge": 0.02,
   "replay": {
@@ -11,12 +11,12 @@
       },
       "if_the_model_were_fully_trusted": {
         "games": 1316,
-        "bets": 712,
-        "won": 303,
-        "expected_return": 0.21835364001812244,
-        "actual_return": -0.03018731239809975,
-        "low": -0.1281987862576951,
-        "high": 0.06931311453536342
+        "bets": 529,
+        "won": 210,
+        "expected_return": 0.1810891674621686,
+        "actual_return": -0.11664488706202114,
+        "low": -0.22586291922866095,
+        "high": -0.00679594081392322
       }
     },
     "2027": {
@@ -26,12 +26,12 @@
       },
       "if_the_model_were_fully_trusted": {
         "games": 478,
-        "bets": 279,
-        "won": 107,
-        "expected_return": 0.15469816637601552,
-        "actual_return": -0.2689489197004056,
-        "low": -0.37014087118288824,
-        "high": -0.1616800869020389
+        "bets": 202,
+        "won": 93,
+        "expected_return": 0.11167808942503246,
+        "actual_return": -0.14841110947328326,
+        "low": -0.2768832883242621,
+        "high": -0.006787568252072419
       }
     }
   }

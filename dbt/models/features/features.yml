@@ -8,5 +8,10 @@ models:
         data_tests: [unique, not_null]
       - name: elo_home_win_prob
         data_tests: [not_null]
+  - name: int_roster
+    description: How good each team is from the players it should have, in points against an average team.
+    columns:
+      - name: game_key
+        data_tests: [unique, not_null]
   - name: int_injury_pregame
     description: The last injury list each team published before tipoff.

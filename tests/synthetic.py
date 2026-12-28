@@ -138,6 +138,7 @@ def write(raw: Path, seed: int = 0, days: int = 40) -> None:
                                 "blocks": 1,
                                 "turnovers": 2,
                                 "fouls": 2,
+                                "plus_minus": f"{margin if team == home else -margin:+d}",
                             }
                         )
                 prob = 1 / (1 + 10 ** (-(3 + strength[home] - strength[away]) / 15))
