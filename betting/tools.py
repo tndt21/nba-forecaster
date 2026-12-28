@@ -20,7 +20,7 @@ import duckdb
 import joblib
 import pandas as pd
 
-from betting import bets, kalshi
+from betting import alerts, bets, kalshi, my_bets
 from betting.config import CURRENT_SEASON, MODELS, RAW, RECORD_URL, REPORTS, ROOT, TRUST, WAREHOUSE
 from betting.model import home_win_prob, reasons
 from betting.warehouse import query
@@ -429,6 +429,63 @@ def compare_hedges(
         "warnings": warnings,
         "note": "Hedging narrows the range of results. A positive expected cost is its price.",
     }
+
+
+def show_bet(bet: dict) -> dict:
+    shown = ("id", "team", "other_team", "game_date", "venue", "stake", "payout")
+    return {name: bet[name] for name in shown}
+
+
+def save_bet(
+    team: str, stake: float, payout: float, day: str | None = None, venue: str = "kalshi"
+) -> dict:
+    """Remember a bet the person already placed, and watch it for a chance to hedge."""
+    if venue not in ("kalshi", "sportsbook"):
+        raise ToolError("venue must be 'kalshi' or 'sportsbook'.")
+    if stake <= 0 or payout <= stake:
+        raise ToolError("The payout includes the stake, so it must be bigger than the stake.")
+    wanted, key = parse_date(day), find_team(team)
+    games = load_games(wanted)
+    if len(games):
+        games = games[(games["home_team_key"] == key) | (games["away_team_key"] == key)]
+    if games.empty:
+        raise ToolError(f"{team} has no game on {wanted}.")
+    game = games.iloc[0]
+    if game["status"] == "final":
+        raise ToolError("That game is over, so there's nothing left to watch.")
+    side = "home" if game["home_team_key"] == key else "away"
+    bet = my_bets.add(
+        {
+            "team": game[side],
+            "other_team": game["away" if side == "home" else "home"],
+            "side": side,
+            "home": game["home_abbr"],
+            "away": game["away_abbr"],
+            "game_date": wanted.isoformat(),
+            "tipoff_at": game["tipoff_at"].isoformat(),
+            "venue": venue,
+            "stake": stake,
+            "payout": payout,
+        }
+    )
+    problem = my_bets.sync()
+    return {
+        "saved": show_bet(bet),
+        "alert_when_you_can_lock_in": round(alerts.LOCK_IN_SHARE * (payout - stake), 2),
+        "warnings": [problem] if problem else [],
+        "note": "A phone message should confirm it in a few minutes. If not, it isn't watched.",
+    }
+
+
+def open_bets() -> dict:
+    return {"open_bets": [show_bet(bet) for bet in my_bets.load()]}
+
+
+def remove_bet(bet_id: str) -> dict:
+    """Stop watching a bet, for example after selling or hedging it."""
+    removed = my_bets.remove(bet_id)
+    problem = my_bets.sync()
+    return {"stopped_watching": show_bet(removed), "warnings": [problem] if problem else []}
 
 
 def live_record() -> dict | str:

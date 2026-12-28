@@ -1,4 +1,4 @@
-"""betting all | download | build | update | train | record"""
+"""betting all | download | build | update | train | record | alerts"""
 
 import argparse
 
@@ -9,9 +9,10 @@ def main() -> None:
         "step",
         nargs="?",
         default="all",
-        choices=["all", "download", "build", "update", "train", "record"],
+        choices=["all", "download", "build", "update", "train", "record", "alerts"],
         help="all (the default) is download, build, train. update is download, build. "
-        "record saves forecasts for the next games and grades the finished ones",
+        "record saves forecasts for the next games and grades the finished ones. "
+        "alerts checks prices and sends phone alerts",
     )
     parser.add_argument(
         "--refresh-all", action="store_true", help="download finished seasons again too"
@@ -36,6 +37,10 @@ def main() -> None:
         from betting import forecasts
 
         forecasts.main()
+    if args.step == "alerts":
+        from betting import alerts
+
+        alerts.main()
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ import pytest
 from mcp import Client
 from synthetic import quote
 
-from betting import server, tools
+from betting import my_bets, server, tools
 
 
 def find(result, ready):
@@ -134,7 +134,7 @@ def test_the_server_offers_the_tools_and_explains_mistakes(ready):
     names, good, bad = anyio.run(talk)
     assert names == {
         "games", "game_details", "size_bet", "compare_hedges", "track_record", "run_sql",
-        "refresh_data",
+        "refresh_data", "save_bet", "open_bets", "remove_bet",
     }  # fmt: skip
     assert len(json.loads(good.content[0].text)["games"]) == 4
     assert bad.is_error and "YYYY-MM-DD" in bad.content[0].text
@@ -155,3 +155,31 @@ def test_the_live_record_being_unreachable_is_said_plainly(monkeypatch):
 
     monkeypatch.setattr(tools.urllib.request, "urlopen", fail)
     assert "Couldn't get the live record" in tools.live_record()
+
+
+def test_saving_a_bet_keeps_it_private_and_starts_the_watcher(ready, monkeypatch):
+    calls = []
+    monkeypatch.setattr(my_bets, "gh", lambda *command, value=None: calls.append((command, value)))
+    saved = tools.save_bet(ready["game"]["home"], 50, 100, ready["day"])
+    assert saved["alert_when_you_can_lock_in"] == 25 and not saved["warnings"]
+    assert my_bets.path().stat().st_mode & 0o077 == 0, "only the owner can read it"
+    (secret, value), (run, _) = calls
+    assert secret[:3] == ("secret", "set", "OPEN_BETS") and json.loads(value)[0]["stake"] == 50
+    assert not any("50" in part for part in secret), "bets go through stdin, not the command"
+    assert run[:3] == ("workflow", "run", "alerts.yml")
+    assert len(tools.open_bets()["open_bets"]) == 1
+    tools.remove_bet(saved["saved"]["id"])
+    assert tools.open_bets()["open_bets"] == [] and calls[-2][1] == "[]"
+    with pytest.raises(ValueError, match="no open bet"):
+        tools.remove_bet("nope")
+
+
+def test_a_bet_that_did_not_reach_the_watcher_says_so(ready, monkeypatch):
+    def fail(*_, **__):
+        raise OSError("offline")
+
+    monkeypatch.setattr(my_bets, "gh", fail)
+    saved = tools.save_bet(ready["game"]["home"], 50, 100, ready["day"])
+    assert "no alerts for this change yet" in saved["warnings"][0]
+    with pytest.raises(tools.ToolError, match="includes the stake"):
+        tools.save_bet(ready["game"]["home"], 50, 40, ready["day"])

@@ -5,7 +5,19 @@ import joblib
 import pytest
 import synthetic
 
-from betting import forecasts, model, tools, warehouse
+from betting import alerts, forecasts, model, my_bets, tools, warehouse
+
+
+@pytest.fixture(autouse=True)
+def nothing_leaves_the_computer(monkeypatch, tmp_path):
+    """No test may touch real bets, GitHub secrets or anyone's phone."""
+
+    def refuse(*_, **__):
+        raise AssertionError("a test tried to reach a real service")
+
+    monkeypatch.setattr(my_bets, "PRIVATE", tmp_path / "private")
+    monkeypatch.setattr(my_bets, "gh", refuse)
+    monkeypatch.setattr(alerts, "call", refuse)
 
 
 @pytest.fixture(scope="session")

@@ -6,6 +6,8 @@ WAREHOUSE = ROOT / "data" / "betting.duckdb"
 REPORTS = ROOT / "reports"
 TRUST = REPORTS / "betting.json"
 MODELS = ROOT / "models"
+PRIVATE = ROOT / "private"  # open bets, never committed
+
 # Saved forecasts live on their own git branch, called record, written by a scheduled job on GitHub.
 RECORD = ROOT / "record"
 RECORD_URL = "https://raw.githubusercontent.com/tndt21/nba-forecaster/record/live.json"

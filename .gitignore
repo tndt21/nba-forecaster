@@ -13,3 +13,4 @@ reference/
 .ruff_cache/
 .pytest_cache/
 /record/
+/private/

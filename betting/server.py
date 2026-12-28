@@ -21,6 +21,8 @@ NBA win forecasts, injuries, Kalshi prices, bet sizing and hedging for the perso
 - "likely winner" is a forecast. "Bet" means the price is also good enough. Keep the two apart.
 - Repeat any warnings that affect the answer, such as a missing injury list.
 - The model has not beaten the betting market. If asked how good it is, call `track_record`.
+- When they say they placed a bet, use `save_bet` so it gets watched. Ask for the stake or payout if
+  either is missing. When they sell or hedge it, use `remove_bet`.
 - This is analysis only. You can't place bets. Never promise profit or suggest chasing losses.
   Betting is only for people of legal age where it is allowed.
 - Use plain words and keep it short.
@@ -116,6 +118,40 @@ def compare_hedges(
     return tools.compare_hedges(
         team, stake, payout, day, venue, win_probability, other_side_price, other_side_american_odds
     )
+
+
+@tool(
+    "Remember a bet the person says they already placed, and send a phone alert when they could "
+    "lock in at least half of its full profit. This does not place a bet.",
+    reads_only=False,
+    uses_internet=True,
+)
+def save_bet(
+    team: Annotated[str, Field(description="The team the bet is on.")],
+    stake: Annotated[float, Field(gt=0, description="Dollars paid for the bet, fees included.")],
+    payout: Annotated[
+        float, Field(gt=0, description="Dollars that come back if it wins, stake included.")
+    ],
+    day: Day = None,
+    venue: Annotated[
+        str, Field(description="Where it was placed: kalshi or sportsbook.")
+    ] = "kalshi",
+) -> dict:
+    return tools.save_bet(team, stake, payout, day, venue)
+
+
+@tool("The bets being watched for a chance to hedge.")
+def open_bets() -> dict:
+    return tools.open_bets()
+
+
+@tool(
+    "Stop watching a bet, for example once it's sold or hedged. Get the id from `open_bets`.",
+    reads_only=False,
+    uses_internet=True,
+)
+def remove_bet(bet_id: str) -> dict:
+    return tools.remove_bet(bet_id)
 
 
 @tool(
