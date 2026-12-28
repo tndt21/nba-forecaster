@@ -77,6 +77,7 @@ Claude picks the tool and explains the answer. The numbers come from Python func
 | `size_bet` | Units for a chance of winning and a price |
 | `compare_hedges` | Keep, hedge or sell: worst case, best case and expected profit |
 | `track_record` | The results on this page and the live record |
+| `save_bet`, `open_bets`, `remove_bet` | Bets you placed yourself, watched for a chance to hedge |
 | `run_sql` | Read-only questions to the database, with no access to files or the internet |
 | `refresh_data` | Newest results, injuries and prices |
 
@@ -84,6 +85,19 @@ Claude picks the tool and explains the answer. The numbers come from Python func
 suggests a bet if the expected profit is at least 2 cents per $1 of payout after Kalshi's fee. Bets
 are a quarter of the Kelly size, at most 2 units, and a unit is 1% of your bankroll. It can't place
 bets.
+
+## Phone alerts
+
+A [second job](.github/workflows/alerts.yml) checks Kalshi's prices during games and sends two kinds
+of alert through the free [ntfy](https://ntfy.sh) app:
+
+- **Possible bet:** a price that clears the rules above, within 6 hours of tipoff, once both teams
+  have sent their injury lists.
+- **Time to hedge?** An open bet where at least half of the full win can be locked in, after fees.
+
+Open bets are kept on your own computer and in an encrypted GitHub secret. They are never printed in
+the job's public logs. To use it in your own copy, set the `NTFY_TOPIC` secret to a long random name
+and change `REPO` in [betting/my_bets.py](betting/my_bets.py).
 
 ## Would it make money?
 
