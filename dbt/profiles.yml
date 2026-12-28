@@ -1,0 +1,9 @@
+betting:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('BETTING_WAREHOUSE') }}"
+      threads: 4
+      settings:
+        TimeZone: UTC

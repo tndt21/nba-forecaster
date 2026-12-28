@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+target/
+dbt_packages/
+logs/
+.user.yml
+.env
+.DS_Store
+HANDOFF.md
+reference/
+.ruff_cache/
+.pytest_cache/
+/record/

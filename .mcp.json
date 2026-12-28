@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "betting": {
+      "command": "${CLAUDE_PROJECT_DIR:-.}/.venv/bin/python",
+      "args": ["-m", "betting.server"]
+    }
+  }
+}

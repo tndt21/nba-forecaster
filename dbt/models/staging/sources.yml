@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Files written by `betting download`. Nothing here has been changed.
+    config:
+      # Four characters exactly, so a half-written "2027.part.parquet" is never read.
+      external_location: "read_parquet('{{ env_var('BETTING_RAW') }}/{name}/????.parquet', union_by_name = true)"
+    tables:
+      - name: schedule
+        description: ESPN schedule, one row per game.
+      - name: team_box
+        description: ESPN team box scores, two rows per finished game.
+      - name: player_box
+        description: ESPN player box scores.
+      - name: injury_report
+        description: Every published version of the official NBA injury report. Uses NBA ids, not ESPN ids.
+      - name: player_crosswalk
+        description: NBA to ESPN player ids, published by sportsdataverse.
+      - name: odds
+        description: Closing moneyline, spread and total. Probabilities already have the bookmaker's margin removed.
+        config:
+          external_location: "read_csv('{{ env_var('BETTING_RAW') }}/{name}/????.csv', union_by_name = true)"
+      - name: kalshi
+        description: Last Kalshi bid and ask before tipoff for the home team, or the current quote for games to come.
+        config:
+          external_location: "read_csv('{{ env_var('BETTING_RAW') }}/{name}/????.csv', union_by_name = true)"
+      - name: injury_live
+        description: The newest injury report on the NBA's website, read from its PDF. The same content as `injury_report`, sooner.
+        config:
+          external_location: "read_csv('{{ env_var('BETTING_RAW') }}/{name}/????.csv', all_varchar = true)"

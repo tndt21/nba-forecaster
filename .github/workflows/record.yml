@@ -1,0 +1,47 @@
+# Saves forecasts before tipoff and grades finished games, on the `record` branch.
+name: Record forecasts
+
+on:
+  schedule:
+    # New York winter time: 11:17 AM, 2:17, 5:17, 6:17, 7:17 and 9:17 PM. An hour later in summer
+    # time. GitHub often starts scheduled jobs a few minutes late, so none is close to 7:00 PM.
+    - cron: "17 0,2,16,19,22,23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: record
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: record
+          path: record
+      # Finished seasons never change, so keep them between runs.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --no-dev
+      - run: uv run --no-dev betting update
+      - run: uv run --no-dev betting record
+      - name: Publish
+        working-directory: record
+        run: |
+          git add --all
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet --message "Save and grade forecasts"
+          git push

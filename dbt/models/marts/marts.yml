@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: dim_team
+    description: One row per franchise, under its current name.
+    columns:
+      - name: team_key
+        data_tests: [unique, not_null]
+  - name: dim_player
+    description: One row per ESPN player id.
+    columns:
+      - name: player_key
+        data_tests: [unique, not_null]
+  - name: fct_game
+    description: One row per real game, played or still to come.
+    columns:
+      - name: game_key
+        data_tests: [unique, not_null]
+      - name: tipoff_at
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [final, scheduled]}
+      - name: game_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [regular, cup_final, play_in, playoffs]}
+      - name: home_team_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_team'), field: team_key}
+  - name: fct_team_game
+    description: Two rows per game, one from each side.
+    columns:
+      - name: game_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_game'), field: game_key}
+  - name: fct_player_game
+    description: One row per player per finished game.
+    columns:
+      - name: player_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_player'), field: player_key}
+  - name: bridge_injury_player
+    description: ESPN player for every name on the injury report, and how it was matched.
+    columns:
+      - name: match_method
+        data_tests:
+          - accepted_values:
+              arguments: {values: [nba_id, name_and_team, name_only, unmatched]}
+  - name: fct_injury_report
+    description: Every published version of the injury report, one row per player, game and version.
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [Out, Doubtful, Questionable, Probable, Available]}
+  - name: fct_odds
+    description: One row per game and venue. Read `is_tradable_price` before working out any profit.
+    columns:
+      - name: venue
+        data_tests:
+          - accepted_values:
+              arguments: {values: [consensus, kalshi]}
+      - name: home_win_prob
+        data_tests: [not_null]

@@ -1,0 +1,31 @@
+league,espn_team_id,nba_team_id,abbreviation,team_name,odds_team_name
+nba,1,1610612737,ATL,Atlanta Hawks,Atlanta Hawks
+nba,2,1610612738,BOS,Boston Celtics,Boston Celtics
+nba,3,1610612740,NOP,New Orleans Pelicans,New Orleans Pelicans
+nba,4,1610612741,CHI,Chicago Bulls,Chicago Bulls
+nba,5,1610612739,CLE,Cleveland Cavaliers,Cleveland Cavaliers
+nba,6,1610612742,DAL,Dallas Mavericks,Dallas Mavericks
+nba,7,1610612743,DEN,Denver Nuggets,Denver Nuggets
+nba,8,1610612765,DET,Detroit Pistons,Detroit Pistons
+nba,9,1610612744,GSW,Golden State Warriors,Golden State Warriors
+nba,10,1610612745,HOU,Houston Rockets,Houston Rockets
+nba,11,1610612754,IND,Indiana Pacers,Indiana Pacers
+nba,12,1610612746,LAC,LA Clippers,Los Angeles Clippers
+nba,13,1610612747,LAL,Los Angeles Lakers,Los Angeles Lakers
+nba,14,1610612748,MIA,Miami Heat,Miami Heat
+nba,15,1610612749,MIL,Milwaukee Bucks,Milwaukee Bucks
+nba,16,1610612750,MIN,Minnesota Timberwolves,Minnesota Timberwolves
+nba,17,1610612751,BKN,Brooklyn Nets,Brooklyn Nets
+nba,18,1610612752,NYK,New York Knicks,New York Knicks
+nba,19,1610612753,ORL,Orlando Magic,Orlando Magic
+nba,20,1610612755,PHI,Philadelphia 76ers,Philadelphia 76ers
+nba,21,1610612756,PHX,Phoenix Suns,Phoenix Suns
+nba,22,1610612757,POR,Portland Trail Blazers,Portland Trail Blazers
+nba,23,1610612758,SAC,Sacramento Kings,Sacramento Kings
+nba,24,1610612759,SAS,San Antonio Spurs,San Antonio Spurs
+nba,25,1610612760,OKC,Oklahoma City Thunder,Oklahoma City Thunder
+nba,26,1610612762,UTA,Utah Jazz,Utah Jazz
+nba,27,1610612764,WAS,Washington Wizards,Washington Wizards
+nba,28,1610612761,TOR,Toronto Raptors,Toronto Raptors
+nba,29,1610612763,MEM,Memphis Grizzlies,Memphis Grizzlies
+nba,30,1610612766,CHA,Charlotte Hornets,Charlotte Hornets

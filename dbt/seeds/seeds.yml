@@ -1,0 +1,32 @@
+version: 2
+
+seeds:
+  - name: team_ids
+    description: One row per franchise with its id or name in each source. To add a league, add its teams here.
+    columns:
+      - name: abbreviation
+        data_tests: [unique, not_null]
+      - name: nba_team_id
+        data_tests: [unique, not_null]
+      - name: odds_team_name
+        data_tests: [unique, not_null]
+  - name: injury_status_weights
+    description: >
+      How often a player with each status missed the game, measured on the last report before tipoff
+      for 2018-19 to 2023-24 only. "Available" players sat out 17% of the time too, but mostly
+      because they rarely play, so they count as 0.
+    columns:
+      - name: status
+        data_tests: [unique, not_null]
+  - name: player_aliases
+    description: Players the injury report lists under a different name from ESPN.
+    columns:
+      - name: report_name_key
+        data_tests: [unique, not_null]
+  - name: tipoff_corrections
+    description: Games where ESPN's tipoff is wrong. The right times are from the official NBA injury report.
+    config:
+      column_types: {tipoff_et: timestamp}
+    columns:
+      - name: espn_game_id
+        data_tests: [unique, not_null]

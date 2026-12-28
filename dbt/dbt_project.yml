@@ -1,0 +1,32 @@
+name: betting
+version: "1.0.0"
+profile: betting
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # ESPN flags the 2020 Orlando bubble as home games. Nobody was at home there.
+  bubble_venue: "ESPN Wide World of Sports Complex"
+
+models:
+  betting:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+    features:
+      +schema: features
+      +materialized: table
+
+seeds:
+  betting:
+    +schema: seeds
