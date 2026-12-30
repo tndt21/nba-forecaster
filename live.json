@@ -1,29 +1,29 @@
 {
-  "official_forecasts": 4,
+  "official_forecasts": 13,
   "recording_since": "2026-12-28",
-  "finished_games_since_then": 4,
+  "finished_games_since_then": 13,
   "missed_games": 0,
-  "typical_hours_before_tipoff": 2.2,
+  "typical_hours_before_tipoff": 1.7,
   "models_used": 1,
-  "games_with_a_kalshi_price": 4,
+  "games_with_a_kalshi_price": 13,
   "scores": {
     "our_model": {
-      "accuracy": 0.75,
-      "brier": 0.174884954325,
-      "log_loss": 0.5275025451427082
+      "accuracy": 0.7692307692307693,
+      "brier": 0.15503125973846155,
+      "log_loss": 0.48535045826906065
     },
     "elo": {
-      "accuracy": 0.75,
-      "brier": 0.14932455622499996,
-      "log_loss": 0.4747953880906379
+      "accuracy": 0.9230769230769231,
+      "brier": 0.12920711414615382,
+      "log_loss": 0.4331817382162647
     },
     "kalshi": {
-      "accuracy": 0.75,
-      "brier": 0.17384375000000002,
-      "log_loss": 0.5253594871379346
+      "accuracy": 0.7692307692307693,
+      "brier": 0.14945769230769232,
+      "log_loss": 0.4718083060799051
     }
   },
-  "too_early": "1 days of games so far. Judge it after 20.",
+  "too_early": "2 days of games so far. Judge it after 20.",
   "bets": {
     "count": 0
   }
